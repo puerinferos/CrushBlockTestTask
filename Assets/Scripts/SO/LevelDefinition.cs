@@ -7,9 +7,15 @@ namespace SO
 	[CreateAssetMenu(fileName = "Level_", menuName = "Color Block Crush/Level")]
 	public class LevelDefinition : ScriptableObject
 	{
-		[field: SerializeField] public int LevelNumber { get; private set; }
-		[field: SerializeField] public List<BlockColumnDefinition> BlockColumns { get; private set; }
-		[field: SerializeField] public List<ShooterQueueColumnDefinition> ShooterColumns { get; private set; }
+		[Min(1)] [SerializeField] private int levelNumber = 1;
+
+		[SerializeField] private List<BlockColumnDefinition> blockColumns = new();
+
+		[SerializeField] private List<ShooterQueueColumnDefinition> shooterColumns = new();
+
+		public int LevelNumber => levelNumber;
+		public IReadOnlyList<BlockColumnDefinition> BlockColumns => blockColumns;
+		public IReadOnlyList<ShooterQueueColumnDefinition> ShooterColumns => shooterColumns;
 
 		[ContextMenu("Validate Level")]
 		private void ValidateLevel()
@@ -26,7 +32,7 @@ namespace SO
 					this);
 			}
 		}
-		
+
 		private void ValidateChargeCounts(ICollection<string> warnings)
 		{
 			var blocksByColor = new Dictionary<BlockColor, int>();

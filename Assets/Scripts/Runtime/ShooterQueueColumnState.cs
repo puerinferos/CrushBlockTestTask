@@ -8,7 +8,14 @@ namespace Gameplay.Shooters
 	public sealed class ShooterQueueColumnState
 	{
 		private readonly Queue<ShooterState> shooters = new();
+		private readonly List<ShooterState> allShooters = new();
 
+		public IReadOnlyList<ShooterState> AllShooters =>
+			allShooters;
+		
+		public IEnumerable<ShooterState> QueuedShooters =>
+			shooters;
+		
 		public int Count => shooters.Count;
 		public bool HasShooters => shooters.Count > 0;
 
@@ -28,9 +35,12 @@ namespace Gameplay.Shooters
 					columnIndex,
 					positionIndex);
 
-				shooters.Enqueue(new ShooterState(
+				var shooter = new ShooterState(
 					definition.ShootersFrontToBack[positionIndex],
-					address));
+					address);
+
+				shooters.Enqueue(shooter);
+				allShooters.Add(shooter);
 			}
 		}
 

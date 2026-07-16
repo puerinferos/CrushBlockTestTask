@@ -1,3 +1,7 @@
-{
-	"name": "ColorBlockCrush.Runtime"
+﻿{
+    "name": "ColorBlockCrush.Runtime",
+    "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
 }

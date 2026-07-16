@@ -77,7 +77,7 @@ namespace Gameplay.Combat
             return attacks;
         }
 
-        public void ResolveAttack(AttackState attack)
+        public bool ResolveAttack(AttackState attack)
         {
             if (attack == null)
                 throw new ArgumentNullException(nameof(attack));
@@ -89,8 +89,12 @@ namespace Gameplay.Combat
                     "or was already resolved.");
             }
 
-            board.ResolveHit(attack.Target);
+            bool requiresCollapse =
+                board.ResolveHit(attack.Target);
+
             attack.MarkResolved();
+
+            return requiresCollapse;
         }
 
         private void ValidateOccupiedSlot(ActiveSlotState slot)

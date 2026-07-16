@@ -6,6 +6,9 @@ namespace Runtime
 {
 	public class BlockColumnState
 	{
+		public BlockColumnStatus Status { get; private set; } = BlockColumnStatus.Ready;
+		public bool IsCollapsing => Status == BlockColumnStatus.Collapsing;
+		
 		private readonly Queue<BlockState> blocks = new();
 
 		public bool HasTarget => blocks.Count > 0;
@@ -19,8 +22,11 @@ namespace Runtime
 		
 		public BlockState GetAvailableTarget()
 		{
-			if (blocks.Count == 0)
+			if (Status != BlockColumnStatus.Ready ||
+			    blocks.Count == 0)
+			{
 				return null;
+			}
 
 			BlockState target = blocks.Peek();
 
@@ -33,59 +39,66 @@ namespace Runtime
 			BlockColor requestedColor,
 			out BlockState target)
 		{
-			target = null;
+			target = GetAvailableTarget();
 
-			if (blocks.Count == 0)
-				return false;
-
-			BlockState firstBlock = blocks.Peek();
-
-			if (!firstBlock.IsAvailable)
-				return false;
-
-			if (firstBlock.Color != requestedColor)
-				return false;
-
-			firstBlock.Reserve();
-			target = firstBlock;
-
-			/*
-			 * This is the final layer of its position, so the
-			 * next block position becomes logically available
-			 * immediately.
-			 */
-			if (firstBlock.IsBottomLayer)
+			if (target == null ||
+			    target.Color != requestedColor)
 			{
-				blocks.Dequeue();
+				target = null;
+				return false;
 			}
 
+			target.Reserve();
+
+			// Do not dequeue until impact.
 			return true;
 		}
 
-		public void ResolveHit(BlockState target)
+		public bool ResolveHit(BlockState target)
 		{
 			if (target == null)
 				throw new ArgumentNullException(nameof(target));
 
+			if (blocks.Count == 0 ||
+			    !ReferenceEquals(blocks.Peek(), target))
+			{
+				throw new InvalidOperationException(
+					"Resolved block is not at the front " +
+					"of its column.");
+			}
+
 			target.Destroy();
+			blocks.Dequeue();
 
 			/*
-			 * A non-final layer remains at the front of the
-			 * queue while its shot is travelling. Only impact
-			 * exposes the layer underneath it.
+			 * If this was the bottom layer, the complete block
+			 * position is gone. Remaining positions must move.
+			 *
+			 * When it wasn't the bottom layer, only another layer
+			 * of the same position was exposed, so no column movement
+			 * is required.
 			 */
-			if (!target.IsBottomLayer)
-			{
-				if (blocks.Count == 0 ||
-				    !ReferenceEquals(blocks.Peek(), target))
-				{
-					throw new InvalidOperationException(
-						"The resolved block is not at the " +
-						"front of its column.");
-				}
+			bool requiresCollapse =
+				target.IsBottomLayer &&
+				blocks.Count > 0;
 
-				blocks.Dequeue();
+			if (requiresCollapse)
+			{
+				Status = BlockColumnStatus.Collapsing;
 			}
+
+			return requiresCollapse;
+		}
+		
+		public void CompleteCollapse()
+		{
+			if (Status != BlockColumnStatus.Collapsing)
+			{
+				throw new InvalidOperationException(
+					"Column is not collapsing.");
+			}
+
+			Status = BlockColumnStatus.Ready;
 		}
 
 		private void FillQueue(

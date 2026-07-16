@@ -1,4 +1,6 @@
-﻿namespace Runtime
+﻿using System;
+
+namespace Runtime
 {
 	public enum BlockStatus
 	{
@@ -7,7 +9,7 @@
 		Destroyed
 	}
 	
-	public readonly struct BlockAddress
+	public readonly struct BlockAddress : IEquatable<BlockAddress>
 	{
 		public int ColumnIndex { get; }
 		public int PositionIndex { get; }
@@ -21,6 +23,26 @@
 			ColumnIndex = columnIndex;
 			PositionIndex = positionIndex;
 			LayerIndex = layerIndex;
+		}
+
+		public bool Equals(BlockAddress other)
+		{
+			return ColumnIndex == other.ColumnIndex &&
+			       PositionIndex == other.PositionIndex &&
+			       LayerIndex == other.LayerIndex;
+		}
+		
+		public override bool Equals(object obj)
+		{
+			return obj is BlockAddress other && Equals(other);
+		}
+
+		public override int GetHashCode()
+		{
+			return HashCode.Combine(
+				ColumnIndex,
+				PositionIndex,
+				LayerIndex);
 		}
 
 		public override string ToString()
@@ -59,5 +81,11 @@
 		Playing,
 		Won,
 		Lost
+	}
+	
+	public enum BlockColumnStatus
+	{
+		Ready,
+		Collapsing
 	}
 }

@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc3ffb989b3847a99feb972d37814343, type: 3}
+  m_Name: Level_2
+  m_EditorClassIdentifier: ColorBlockCrush.Runtime::SO.LevelDefinition
+  levelNumber: 2
+  blockColumns:
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  shooterColumns:
+  - shootersFrontToBack:
+    - color: 0
+      charges: 18
+    - color: 2
+      charges: 10
+    - color: 1
+      charges: 14
+  - shootersFrontToBack:
+    - color: 0
+      charges: 18
+    - color: 1
+      charges: 16
+    - color: 1
+      charges: 14

@@ -46,6 +46,18 @@ namespace Gameplay.State
              */
             if (combat.HasPendingAttacks)
                 return GameOutcome.Playing;
+            
+            /*
+             * A column collapse can expose the next valid target.
+             * Declaring loss during the collapse animation would be
+             * premature because columns intentionally report no
+             * available target until they are ready again.
+             */
+            if (board.HasPendingHits ||
+                board.HasCollapsingColumns)
+            {
+                return GameOutcome.Playing;
+            }
 
             foreach (ActiveSlotState slot in activeSlots.Slots)
             {

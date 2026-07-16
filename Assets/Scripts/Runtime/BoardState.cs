@@ -17,6 +17,7 @@ namespace Runtime
 
         public bool IsCleared => RemainingBlocks == 0;
         public bool HasPendingHits => ReservedBlocks > 0;
+        public bool HasCollapsingColumns => columns.Any(column => column.IsCollapsing);
 
         public event Action<BlockState> TargetReserved;
         public event Action<BlockState> BlockDestroyed;
@@ -100,26 +101,41 @@ namespace Runtime
             return false;
         }
 
-        public void ResolveHit(BlockState target)
+        public bool ResolveHit(BlockState target)
         {
             if (target == null)
                 throw new ArgumentNullException(nameof(target));
 
             int columnIndex = target.Address.ColumnIndex;
 
-            if (columnIndex < 0 || columnIndex >= columns.Count)
+            if (columnIndex < 0 ||
+                columnIndex >= columns.Count)
             {
                 throw new ArgumentOutOfRangeException(
-                    nameof(target),
-                    $"Invalid column index: {columnIndex}.");
+                    nameof(target));
             }
 
-            columns[columnIndex].ResolveHit(target);
+            bool requiresCollapse =
+                columns[columnIndex].ResolveHit(target);
 
             RemainingBlocks--;
             ReservedBlocks--;
 
             BlockDestroyed?.Invoke(target);
+
+            return requiresCollapse;
+        }
+        
+        public void CompleteColumnCollapse(int columnIndex)
+        {
+            if (columnIndex < 0 ||
+                columnIndex >= columns.Count)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(columnIndex));
+            }
+
+            columns[columnIndex].CompleteCollapse();
         }
 
         private static int CountBlocks(

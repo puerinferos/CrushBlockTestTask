@@ -14,25 +14,32 @@ namespace Definitions
 	}
 
 	[Serializable]
-	public class BlockStackDefinition
+	public sealed class BlockStackDefinition
 	{
-		[field: SerializeField] public List<BlockColor> LayersTopToBottom { get; private set; } = new();
-		
+		[SerializeField]
+		private List<BlockColor> layersTopToBottom = new();
+
+		public IReadOnlyList<BlockColor> LayersTopToBottom =>
+			layersTopToBottom;
+
 		public BlockStackDefinition()
 		{
 		}
 
 		public BlockStackDefinition(params BlockColor[] layers)
 		{
-			LayersTopToBottom = new List<BlockColor>(layers);
+			layersTopToBottom = new List<BlockColor>(layers);
 		}
 	}
-
 	[Serializable]
-	public class BlockColumnDefinition
+	public sealed class BlockColumnDefinition
 	{
-		[field: SerializeField] public List<BlockStackDefinition> BlocksFrontToBack { get; private set; } = new();
-		
+		[SerializeField]
+		private List<BlockStackDefinition> blocksFrontToBack = new();
+
+		public IReadOnlyList<BlockStackDefinition>
+			BlocksFrontToBack => blocksFrontToBack;
+
 		public BlockColumnDefinition()
 		{
 		}
@@ -40,17 +47,24 @@ namespace Definitions
 		public BlockColumnDefinition(
 			params BlockStackDefinition[] blocks)
 		{
-			BlocksFrontToBack =
+			blocksFrontToBack =
 				new List<BlockStackDefinition>(blocks);
 		}
 	}
 
 	[Serializable]
-	public class ShooterDefinition
+	public sealed class ShooterDefinition
 	{
-		[field: SerializeField] public BlockColor Color { get; private set; }
-		[field: SerializeField] public int Charges { get; private set; }
-		
+		[SerializeField]
+		private BlockColor color;
+
+		[Min(1)]
+		[SerializeField]
+		private int charges = 1;
+
+		public BlockColor Color => color;
+		public int Charges => charges;
+
 		public ShooterDefinition()
 		{
 		}
@@ -59,16 +73,20 @@ namespace Definitions
 			BlockColor color,
 			int charges)
 		{
-			Color = color;
-			Charges = charges;
+			this.color = color;
+			this.charges = charges;
 		}
 	}
 
 	[Serializable]
-	public class ShooterQueueColumnDefinition
+	public sealed class ShooterQueueColumnDefinition
 	{
-		[field: SerializeField] public List<ShooterDefinition> ShootersFrontToBack { get; private set; }
-		
+		[SerializeField]
+		private List<ShooterDefinition> shootersFrontToBack = new();
+
+		public IReadOnlyList<ShooterDefinition>
+			ShootersFrontToBack => shootersFrontToBack;
+
 		public ShooterQueueColumnDefinition()
 		{
 		}
@@ -76,7 +94,7 @@ namespace Definitions
 		public ShooterQueueColumnDefinition(
 			params ShooterDefinition[] shooters)
 		{
-			ShootersFrontToBack =
+			shootersFrontToBack =
 				new List<ShooterDefinition>(shooters);
 		}
 	}

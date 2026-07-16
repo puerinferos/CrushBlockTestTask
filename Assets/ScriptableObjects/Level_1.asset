@@ -12,19 +12,68 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc3ffb989b3847a99feb972d37814343, type: 3}
   m_Name: Level_1
   m_EditorClassIdentifier: Assembly-CSharp::SO.LevelDefinition
-  <LevelNumber>k__BackingField: 0
-  <BoardSize>k__BackingField: {x: 3, y: 5}
-  <BlockColumns>k__BackingField:
-  - <BlocksFrontToBack>k__BackingField: 0000000000000000000000000000000000000000
-  - <BlocksFrontToBack>k__BackingField: 0000000000000000000000000000000000000000
-  - <BlocksFrontToBack>k__BackingField: 0000000000000000000000000000000000000000
-  <ShooterColumns>k__BackingField:
-  - <ShootersFrontToBack>k__BackingField:
-    - <Color>k__BackingField: 0
-      <Charges>k__BackingField: 5
-  - <ShootersFrontToBack>k__BackingField:
-    - <Color>k__BackingField: 0
-      <Charges>k__BackingField: 5
-  - <ShootersFrontToBack>k__BackingField:
-    - <Color>k__BackingField: 0
-      <Charges>k__BackingField: 5
+  levelNumber: 1
+  blockColumns:
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 00000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 01000000
+  shooterColumns:
+  - shootersFrontToBack:
+    - color: 0
+      charges: 24
+  - shootersFrontToBack:
+    - color: 1
+      charges: 24
