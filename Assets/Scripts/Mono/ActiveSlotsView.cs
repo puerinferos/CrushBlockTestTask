@@ -6,8 +6,7 @@ namespace Presentation.Slots
 {
 	public sealed class ActiveSlotsView : MonoBehaviour
 	{
-		[SerializeField]
-		private List<Transform> slotPoints = new();
+		[SerializeField] private List<Transform> slotPoints = new();
 
 		public int Count => slotPoints.Count;
 

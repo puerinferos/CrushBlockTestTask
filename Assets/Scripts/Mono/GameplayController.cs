@@ -8,6 +8,7 @@ using Gameplay.Slots;
 using Gameplay.State;
 using Presentation.Board;
 using Presentation.Combat;
+using Presentation.Feedback;
 using Presentation.Shooters;
 using Presentation.Slots;
 using Runtime;
@@ -15,294 +16,305 @@ using UnityEngine;
 
 namespace Gameplay
 {
-    public sealed class GameplayController : MonoBehaviour
-    {
-        [SerializeField] private float deploymentDuration = 0.35f;
-        [Header("Combat")]
-        [SerializeField] private ProjectileView projectilePrefab;
-        [SerializeField] private Transform projectileRoot;
-        [SerializeField] private float shotInterval = 0.25f;
-        [SerializeField] private float projectileDuration = 0.3f;
-        [SerializeField] private float columnCollapseDuration = 0.25f;
+	public sealed class GameplayController : MonoBehaviour
+	{
+		[SerializeField] private float deploymentDuration = 0.35f;
 
-        private BoardState board;
-        private BoardView boardView;
+		[Header("Combat")]
+		[SerializeField] private ProjectileView projectilePrefab;
 
-        private readonly HashSet<ShooterState>
-            completedShooterViews = new();
+		[SerializeField] private Transform projectileRoot;
+		[SerializeField] private float shotInterval = 0.25f;
+		[SerializeField] private float projectileDuration = 0.3f;
+		[SerializeField] private float columnCollapseDuration = 0.25f;
 
-        private Coroutine combatLoop;
+		[Header("Feedback")]
+		[SerializeField] private HapticsManager hapticsManager;
 
-        private ShooterQueueState shooterQueue;
-        private ShooterDeploymentService deployment;
-        private CombatService combat;
-        private OutcomeEvaluator outcomeEvaluator;
+		[SerializeField] private SoundManager soundManager;
 
-        private ShooterQueueView shooterQueueView;
-        private ActiveSlotsView activeSlotsView;
-        private bool isFinished;
+		private BoardState board;
+		private BoardView boardView;
 
-        public event Action<GameOutcome> Finished;
+		private readonly HashSet<ShooterState>
+			completedShooterViews = new();
 
-        public void Initialize(
-            BoardState board,
-            ShooterQueueState shooterQueue,
-            ShooterDeploymentService deployment,
-            CombatService combat,
-            ActiveSlotsState activeSlots,
-            BoardView boardView,
-            ShooterQueueView shooterQueueView,
-            ActiveSlotsView activeSlotsView)
-        {
-            CleanupCurrentSession();
-            
-            this.board = board ??
-                         throw new ArgumentNullException(nameof(board));
+		private Coroutine combatLoop;
 
-            this.shooterQueue = shooterQueue ??
-                                throw new ArgumentNullException(nameof(shooterQueue));
+		private ShooterQueueState shooterQueue;
+		private ShooterDeploymentService deployment;
+		private CombatService combat;
+		private OutcomeEvaluator outcomeEvaluator;
 
-            this.deployment = deployment ??
-                              throw new ArgumentNullException(nameof(deployment));
+		private ShooterQueueView shooterQueueView;
+		private ActiveSlotsView activeSlotsView;
+		private bool isFinished;
 
-            this.combat = combat ??
-                          throw new ArgumentNullException(nameof(combat));
-            
-            activeSlots = activeSlots ??
-                          throw new ArgumentNullException(
-                              nameof(activeSlots));
+		public event Action<GameOutcome> Finished;
 
-            this.boardView = boardView ??
-                             throw new ArgumentNullException(nameof(boardView));
+		public void Initialize(
+			BoardState board,
+			ShooterQueueState shooterQueue,
+			ShooterDeploymentService deployment,
+			CombatService combat,
+			ActiveSlotsState activeSlots,
+			BoardView boardView,
+			ShooterQueueView shooterQueueView,
+			ActiveSlotsView activeSlotsView)
+		{
+			CleanupCurrentSession();
 
-            this.shooterQueueView = shooterQueueView ??
-                                    throw new ArgumentNullException(
-                                        nameof(shooterQueueView));
+			this.board = board ??
+			             throw new ArgumentNullException(nameof(board));
 
-            this.activeSlotsView = activeSlotsView ??
-                                   throw new ArgumentNullException(
-                                       nameof(activeSlotsView));
-            
-            outcomeEvaluator = new OutcomeEvaluator(
-                board,
-                shooterQueue,
-                activeSlots,
-                combat);
-            
-            completedShooterViews.Clear();
-            isFinished = false;
-            ClearProjectiles();
+			this.shooterQueue = shooterQueue ??
+			                    throw new ArgumentNullException(nameof(shooterQueue));
 
-            shooterQueueView.ShooterClicked +=
-                HandleShooterClicked;
+			this.deployment = deployment ??
+			                  throw new ArgumentNullException(nameof(deployment));
 
-            combatLoop = StartCoroutine(CombatLoop());
-        }
-        
-        private IEnumerator CombatLoop()
-        {
-            var delay = new WaitForSeconds(shotInterval);
+			this.combat = combat ??
+			              throw new ArgumentNullException(nameof(combat));
 
-            while (true)
-            {
-                IReadOnlyList<AttackState> attacks =
-                    combat.CreateAttackPass();
+			activeSlots = activeSlots ??
+			              throw new ArgumentNullException(
+				              nameof(activeSlots));
 
-                foreach (AttackState attack in attacks)
-                {
-                    StartCoroutine(PlayAttack(attack));
-                }
-                
-                EvaluateOutcome();
+			this.boardView = boardView ??
+			                 throw new ArgumentNullException(nameof(boardView));
 
-                yield return delay;
-            }
-        }
-        
-        private IEnumerator PlayAttack(AttackState attack)
-        {
-            ShooterView shooterView =
-                shooterQueueView.GetView(attack.Shooter);
-            
-            shooterView.RefreshCharges();
+			this.shooterQueueView = shooterQueueView ??
+			                        throw new ArgumentNullException(
+				                        nameof(shooterQueueView));
 
-            BlockView targetView =
-                boardView.GetBlockView(
-                    attack.Target.Address);
+			this.activeSlotsView = activeSlotsView ??
+			                       throw new ArgumentNullException(
+				                       nameof(activeSlotsView));
 
-            Vector3 startPosition =
-                shooterView.ProjectileOrigin;
+			outcomeEvaluator = new OutcomeEvaluator(
+				board,
+				shooterQueue,
+				activeSlots,
+				combat);
 
-            Vector3 targetPosition =
-                targetView.AimPosition;
+			completedShooterViews.Clear();
+			isFinished = false;
+			ClearProjectiles();
 
-            shooterView.AimAt(targetPosition);
-            shooterView.PlayShootFeedback();
+			shooterQueueView.ShooterClicked +=
+				HandleShooterClicked;
 
-            ProjectileView projectile = Instantiate(
-                projectilePrefab,
-                projectileRoot);
+			combatLoop = StartCoroutine(CombatLoop());
+		}
 
-            Tween flight = projectile.Fly(
-                startPosition,
-                targetPosition,
-                projectileDuration);
+		private IEnumerator CombatLoop()
+		{
+			var delay = new WaitForSeconds(shotInterval);
 
-            bool shouldCompleteShooterView =
-                attack.Shooter.Status == ShooterStatus.Completed &&
-                completedShooterViews.Add(attack.Shooter);
+			while (true)
+			{
+				IReadOnlyList<AttackState> attacks =
+					combat.CreateAttackPass();
 
-            if (flight != null)
-            {
-                yield return flight.WaitForCompletion();
-            }
-            
-            shooterView.ResetAim();
-            
-            Tween hitFeedback = targetView.PlayHitFeedback(
-                targetPosition - startPosition);
+				foreach (AttackState attack in attacks)
+				{
+					StartCoroutine(PlayAttack(attack));
+				}
 
-            if (hitFeedback != null)
-            {
-                yield return hitFeedback.WaitForCompletion();
-            }
+				EvaluateOutcome();
 
-            if (shouldCompleteShooterView)
-            {
-                shooterView.Complete();
-            }
+				yield return delay;
+			}
+		}
 
-            bool requiresCollapse =
-                combat.ResolveAttack(attack);
+		private IEnumerator PlayAttack(AttackState attack)
+		{
+			ShooterView shooterView =
+				shooterQueueView.GetView(attack.Shooter);
 
-            boardView.DestroyBlock(
-                attack.Target.Address);
+			shooterView.RefreshCharges();
 
-            Destroy(projectile.gameObject);
+			BlockView targetView =
+				boardView.GetBlockView(
+					attack.Target.Address);
 
-            if (requiresCollapse)
-            {
-                int columnIndex =
-                    attack.Target.Address.ColumnIndex;
+			Vector3 startPosition =
+				shooterView.ProjectileOrigin;
 
-                Tween collapse = boardView.CollapseColumn(
-                    columnIndex,
-                    columnCollapseDuration);
+			Vector3 targetPosition =
+				targetView.AimPosition;
 
-                if (collapse != null)
-                {
-                    yield return collapse.WaitForCompletion();
-                }
+			shooterView.AimAt(targetPosition);
+			shooterView.PlayShootFeedback();
+			soundManager?.PlayShoot();
 
-                board.CompleteColumnCollapse(columnIndex);
-            }
+			ProjectileView projectile = Instantiate(
+				projectilePrefab,
+				projectileRoot);
 
-            if (board.IsCleared)
-            {
-                Debug.Log("Level completed.");
-            }
-            
-            EvaluateOutcome();
-        }
+			Tween flight = projectile.Fly(
+				startPosition,
+				targetPosition,
+				projectileDuration);
 
-        private void OnDestroy()
-        {
-            CleanupCurrentSession();
-        }
+			bool shouldCompleteShooterView =
+				attack.Shooter.Status == ShooterStatus.Completed &&
+				completedShooterViews.Add(attack.Shooter);
 
-        private void HandleShooterClicked(ShooterView shooterView)
-        {
-            if (isFinished)
-                return;
-            
-            ShooterState shooter = shooterView.State;
+			if (flight != null)
+			{
+				yield return flight.WaitForCompletion();
+			}
 
-            if (!deployment.TryDeploy(
-                    shooter,
-                    out ActiveSlotState assignedSlot))
-            {
-                return;
-            }
+			shooterView.ResetAim();
+			hapticsManager?.PlayLightImpact();
 
-            shooterQueueView.RefreshColumn(
-                shooter.Address.ColumnIndex);
+			Tween hitFeedback = targetView.PlayHitFeedback(
+				targetPosition - startPosition);
 
-            StartCoroutine(MoveShooterToSlot(
-                shooterView,
-                assignedSlot));
-        }
+			if (hitFeedback != null)
+			{
+				yield return hitFeedback.WaitForCompletion();
+			}
 
-        private IEnumerator MoveShooterToSlot(
-            ShooterView shooterView,
-            ActiveSlotState slot)
-        {
-            Transform slotPoint =
-                activeSlotsView.GetSlotPoint(slot.Index);
+			if (shouldCompleteShooterView)
+			{
+				shooterView.Complete();
+			}
 
-            Tween deploymentTween = shooterView.MoveToSlot(
-                slotPoint,
-                deploymentDuration);
+			bool requiresCollapse =
+				combat.ResolveAttack(attack);
 
-            if (deploymentTween != null)
-            {
-                yield return deploymentTween.WaitForCompletion();
-            }
+			hapticsManager?.PlayMediumImpact();
 
-            combat.MarkShooterArrived(slot);
+			boardView.DestroyBlock(
+				attack.Target.Address);
 
-            Debug.Log(
-                $"Shooter {shooterView.State.Color} " +
-                $"activated in slot {slot.Index}.");
-            
-            EvaluateOutcome();
-        }
+			Destroy(projectile.gameObject);
 
-        private void EvaluateOutcome()
-        {
-            if (isFinished || outcomeEvaluator == null)
-                return;
+			if (requiresCollapse)
+			{
+				int columnIndex =
+					attack.Target.Address.ColumnIndex;
 
-            GameOutcome outcome = outcomeEvaluator.Evaluate();
-            if (outcome == GameOutcome.Playing)
-                return;
+				Tween collapse = boardView.CollapseColumn(
+					columnIndex,
+					columnCollapseDuration);
 
-            isFinished = true;
+				if (collapse != null)
+				{
+					yield return collapse.WaitForCompletion();
+				}
 
-            if (combatLoop != null)
-            {
-                StopCoroutine(combatLoop);
-                combatLoop = null;
-            }
+				board.CompleteColumnCollapse(columnIndex);
+			}
 
-            Finished?.Invoke(outcome);
-        }
+			if (board.IsCleared)
+			{
+				Debug.Log("Level completed.");
+			}
 
-        private void CleanupCurrentSession()
-        {
-            if (shooterQueueView != null)
-            {
-                shooterQueueView.ShooterClicked -=
-                    HandleShooterClicked;
-            }
+			EvaluateOutcome();
+		}
 
-            if (combatLoop != null)
-            {
-                StopCoroutine(combatLoop);
-                combatLoop = null;
-            }
-        }
+		private void OnDestroy()
+		{
+			CleanupCurrentSession();
+		}
 
-        private void ClearProjectiles()
-        {
-            if (projectileRoot == null)
-                return;
+		private void HandleShooterClicked(ShooterView shooterView)
+		{
+			if (isFinished)
+				return;
 
-            for (int index = projectileRoot.childCount - 1;
-                 index >= 0;
-                 index--)
-            {
-                Destroy(projectileRoot.GetChild(index).gameObject);
-            }
-        }
-    }
+			ShooterState shooter = shooterView.State;
+
+			if (!deployment.TryDeploy(
+				    shooter,
+				    out ActiveSlotState assignedSlot))
+			{
+				return;
+			}
+
+			shooterQueueView.RefreshColumn(
+				shooter.Address.ColumnIndex);
+
+			StartCoroutine(MoveShooterToSlot(
+				shooterView,
+				assignedSlot));
+		}
+
+		private IEnumerator MoveShooterToSlot(
+			ShooterView shooterView,
+			ActiveSlotState slot)
+		{
+			Transform slotPoint =
+				activeSlotsView.GetSlotPoint(slot.Index);
+
+			Tween deploymentTween = shooterView.MoveToSlot(
+				slotPoint,
+				deploymentDuration);
+
+			if (deploymentTween != null)
+			{
+				yield return deploymentTween.WaitForCompletion();
+			}
+
+			combat.MarkShooterArrived(slot);
+
+			Debug.Log(
+				$"Shooter {shooterView.State.Color} " +
+				$"activated in slot {slot.Index}.");
+
+			EvaluateOutcome();
+		}
+
+		private void EvaluateOutcome()
+		{
+			if (isFinished || outcomeEvaluator == null)
+				return;
+
+			GameOutcome outcome = outcomeEvaluator.Evaluate();
+			if (outcome == GameOutcome.Playing)
+				return;
+
+			isFinished = true;
+
+			if (combatLoop != null)
+			{
+				StopCoroutine(combatLoop);
+				combatLoop = null;
+			}
+
+			Finished?.Invoke(outcome);
+		}
+
+		private void CleanupCurrentSession()
+		{
+			if (shooterQueueView != null)
+			{
+				shooterQueueView.ShooterClicked -=
+					HandleShooterClicked;
+			}
+
+			if (combatLoop != null)
+			{
+				StopCoroutine(combatLoop);
+				combatLoop = null;
+			}
+		}
+
+		private void ClearProjectiles()
+		{
+			if (projectileRoot == null)
+				return;
+
+			for (int index = projectileRoot.childCount - 1;
+			     index >= 0;
+			     index--)
+			{
+				Destroy(projectileRoot.GetChild(index).gameObject);
+			}
+		}
+	}
 }

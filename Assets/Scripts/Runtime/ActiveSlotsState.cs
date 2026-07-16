@@ -50,15 +50,12 @@ namespace Gameplay.Slots
 			OccupiedCount++;
 		}
 
-		public Shooters.ShooterState Release(
-			ActiveSlotState slot)
+		public void Release(ActiveSlotState slot)
 		{
 			ValidateOwnedSlot(slot);
 
 			Shooters.ShooterState shooter = slot.Release();
 			OccupiedCount--;
-
-			return shooter;
 		}
 
 		private void ValidateOwnedSlot(ActiveSlotState slot)

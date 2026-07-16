@@ -15,116 +15,169 @@ MonoBehaviour:
   levelNumber: 5
   blockColumns:
   - blocksFrontToBack:
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
+    - layersTopToBottom: 000000000000000000000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 0200000002000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 020000000200000002000000
   - blocksFrontToBack:
+    - layersTopToBottom: 0200000002000000
+    - layersTopToBottom: 020000000200000002000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 030000000300000003000000
     - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
+    - layersTopToBottom: 03000000
   - blocksFrontToBack:
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0100000001000000
     - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 020000000200000002000000
   - blocksFrontToBack:
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
+    - layersTopToBottom: 0000000000000000
     - layersTopToBottom: 01000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 0200000002000000
     - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-  - blocksFrontToBack:
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 02000000
     - layersTopToBottom: 01000000
   - blocksFrontToBack:
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0200000002000000
     - layersTopToBottom: 00000000
     - layersTopToBottom: 00000000
+    - layersTopToBottom: 000000000000000000000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 0200000002000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 01000000
+    - layersTopToBottom: 020000000200000002000000
+    - layersTopToBottom: 020000000200000002000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 01000000
     - layersTopToBottom: 00000000
+    - layersTopToBottom: 000000000000000000000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 02000000
     - layersTopToBottom: 00000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 0300000003000000
     - layersTopToBottom: 01000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0300000003000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 030000000300000003000000
     - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
+    - layersTopToBottom: 0200000002000000
     - layersTopToBottom: 01000000
   - blocksFrontToBack:
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 00000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-  - blocksFrontToBack:
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 000000000000000000000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 0200000002000000
+    - layersTopToBottom: 010000000100000001000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 000000000000000000000000
     - layersTopToBottom: 01000000
   - blocksFrontToBack:
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 0200000002000000
     - layersTopToBottom: 01000000
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 0200000002000000
+    - layersTopToBottom: 0000000000000000
+    - layersTopToBottom: 0100000001000000
     - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
-    - layersTopToBottom: 01000000
+    - layersTopToBottom: 0000000000000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 0300000003000000
+    - layersTopToBottom: 010000000100000001000000
+    - layersTopToBottom: 000000000000000000000000
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 010000000100000001000000
+    - layersTopToBottom: 020000000200000002000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 010000000100000001000000
+  - blocksFrontToBack:
+    - layersTopToBottom: 02000000
+    - layersTopToBottom: 0100000001000000
+    - layersTopToBottom: 010000000100000001000000
+    - layersTopToBottom: 030000000300000003000000
+    - layersTopToBottom: 00000000
+    - layersTopToBottom: 03000000
+    - layersTopToBottom: 010000000100000001000000
+    - layersTopToBottom: 0200000002000000
+    - layersTopToBottom: 0200000002000000
   shooterColumns:
   - shootersFrontToBack:
+    - color: 2
+      charges: 19
+    - color: 2
+      charges: 11
+    - color: 0
+      charges: 16
     - color: 1
       charges: 15
-    - color: 0
-      charges: 20
+    - color: 2
+      charges: 11
     - color: 1
-      charges: 10
+      charges: 15
   - shootersFrontToBack:
+    - color: 3
+      charges: 5
     - color: 1
-      charges: 15
-    - color: 1
-      charges: 10
+      charges: 12
     - color: 0
-      charges: 20
+      charges: 12
+    - color: 1
+      charges: 18
+    - color: 3
+      charges: 12
+    - color: 3
+      charges: 13
+  - shootersFrontToBack:
+    - color: 3
+      charges: 11
+    - color: 0
+      charges: 4
+    - color: 0
+      charges: 18
+    - color: 2
+      charges: 9
+    - color: 3
+      charges: 19

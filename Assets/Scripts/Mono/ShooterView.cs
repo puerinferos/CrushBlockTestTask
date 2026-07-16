@@ -8,238 +8,235 @@ using UnityEngine.EventSystems;
 
 namespace Presentation.Shooters
 {
-    public sealed class ShooterView :
-        MonoBehaviour,
-        IPointerClickHandler
-    {
-        [SerializeField] private MeshRenderer[] meshRenderer;
-        [SerializeField] private Transform projectileOrigin;
-        [SerializeField] private Collider interactionCollider;
-        [SerializeField] private Transform shooterHead;
-        [SerializeField] private TMP_Text chargesText;
+	public sealed class ShooterView :
+		MonoBehaviour,
+		IPointerClickHandler
+	{
+		[SerializeField] private MeshRenderer[] meshRenderer;
+		[SerializeField] private Transform projectileOrigin;
+		[SerializeField] private Collider interactionCollider;
+		[SerializeField] private Transform shooterHead;
+		[SerializeField] private TMP_Text chargesText;
 
-        [Header("Feedback")]
-        [SerializeField] private float shootShakeStrength = 0.06f;
-        [SerializeField] private float shootShakeDuration = 0.12f;
-        [SerializeField] private int shootShakeVibrato = 12;
+		[Header("Feedback")]
+		[SerializeField] private float shootShakeStrength = 0.06f;
 
-        private const float HeadRotationDuration = 0.12f;
+		[SerializeField] private float shootShakeDuration = 0.12f;
+		[SerializeField] private int shootShakeVibrato = 12;
 
-        private Transform[] rendererTransforms;
-        private Vector3[] defaultRendererLocalPositions;
-        private Quaternion defaultHeadLocalRotation;
-        private Tween headRotationTween;
-        private Sequence shootFeedbackTween;
-        private int activeAimCount;
+		private const float HeadRotationDuration = 0.12f;
 
-        public bool IsSelectable { get; private set; }
+		private Transform[] rendererTransforms;
+		private Vector3[] defaultRendererLocalPositions;
+		private Quaternion defaultHeadLocalRotation;
+		private Tween headRotationTween;
+		private Sequence shootFeedbackTween;
+		private int activeAimCount;
 
-        public ShooterState State { get; private set; }
+		public bool IsSelectable { get; private set; }
 
-        public Vector3 ProjectileOrigin =>
-            projectileOrigin != null
-                ? projectileOrigin.position
-                : transform.position;
+		public ShooterState State { get; private set; }
 
-        public event Action<ShooterView> Clicked;
+		public Vector3 ProjectileOrigin =>
+			projectileOrigin != null
+				? projectileOrigin.position
+				: transform.position;
 
-        private void Awake()
-        {
-            CacheDefaultHeadRotation();
-            CacheRendererPositions();
-        }
+		public event Action<ShooterView> Clicked;
 
-        public void Initialize(
-            ShooterState state,
-            Material material)
-        {
-            State = state;
+		private void Awake()
+		{
+			CacheDefaultHeadRotation();
+			CacheRendererPositions();
+		}
 
-            CacheDefaultHeadRotation();
-            CacheRendererPositions();
-            RefreshCharges();
+		public void Initialize(
+			ShooterState state,
+			Material material)
+		{
+			State = state;
 
-            foreach (var meshRenderer1 in meshRenderer)
-                meshRenderer1.material = material;
-        }
+			CacheDefaultHeadRotation();
+			CacheRendererPositions();
+			RefreshCharges();
 
-        public void OnPointerClick(PointerEventData eventData)
-        {
-            if (!IsSelectable ||
-                State == null ||
-                State.Status != ShooterStatus.Queued)
-            {
-                return;
-            }
+			foreach (var meshRenderer1 in meshRenderer)
+				meshRenderer1.material = material;
+		}
 
-            Clicked?.Invoke(this);
-        }
+		public void OnPointerClick(PointerEventData eventData)
+		{
+			if (!IsSelectable ||
+			    State == null ||
+			    State.Status != ShooterStatus.Queued)
+			{
+				return;
+			}
 
-        public void AimAt(Vector3 targetPosition)
-        {
-            if (shooterHead == null)
-                return;
+			Clicked?.Invoke(this);
+		}
 
-            activeAimCount++;
-            headRotationTween?.Kill();
-            headRotationTween = shooterHead
-                .DOLookAt(targetPosition, HeadRotationDuration)
-                .SetEase(Ease.OutSine);
-        }
+		public void AimAt(Vector3 targetPosition)
+		{
+			if (shooterHead == null)
+				return;
 
-        public void PlayShootFeedback()
-        {
-            if (rendererTransforms == null ||
-                rendererTransforms.Length == 0 ||
-                shootShakeStrength <= 0f ||
-                shootShakeDuration <= 0f)
-            {
-                return;
-            }
+			activeAimCount++;
+			headRotationTween?.Kill();
+			headRotationTween = shooterHead
+				.DOLookAt(targetPosition, HeadRotationDuration)
+				.SetEase(Ease.OutSine);
+		}
 
-            shootFeedbackTween?.Kill();
-            shootFeedbackTween = DOTween.Sequence();
+		public void PlayShootFeedback()
+		{
+			if (rendererTransforms == null ||
+			    rendererTransforms.Length == 0 ||
+			    shootShakeStrength <= 0f ||
+			    shootShakeDuration <= 0f)
+			{
+				return;
+			}
 
-            for (int index = 0; index < rendererTransforms.Length; index++)
-            {
-                int rendererIndex = index;
-                Transform rendererTransform = rendererTransforms[index];
-                if (rendererTransform == null)
-                    continue;
+			shootFeedbackTween?.Kill();
+			shootFeedbackTween = DOTween.Sequence();
 
-                rendererTransform.localPosition =
-                    defaultRendererLocalPositions[index];
+			for (int index = 0; index < rendererTransforms.Length; index++)
+			{
+				int rendererIndex = index;
+				Transform rendererTransform = rendererTransforms[index];
+				if (rendererTransform == null)
+					continue;
 
-                shootFeedbackTween.Join(
-                    rendererTransform
-                        .DOShakePosition(
-                            shootShakeDuration,
-                            shootShakeStrength,
-                            shootShakeVibrato)
-                        .SetEase(Ease.OutQuad)
-                        .OnComplete(() =>
-                        {
-                            rendererTransform.localPosition =
-                                defaultRendererLocalPositions[rendererIndex];
-                        }));
-            }
-        }
+				rendererTransform.localPosition =
+					defaultRendererLocalPositions[index];
 
-        public void ResetAim()
-        {
-            if (shooterHead == null)
-                return;
+				shootFeedbackTween.Join(
+					rendererTransform
+						.DOShakePosition(
+							shootShakeDuration,
+							shootShakeStrength,
+							shootShakeVibrato)
+						.SetEase(Ease.OutQuad)
+						.OnComplete(() =>
+						{
+							rendererTransform.localPosition =
+								defaultRendererLocalPositions[rendererIndex];
+						}));
+			}
+		}
 
-            activeAimCount = Mathf.Max(0, activeAimCount - 1);
-            if (activeAimCount > 0)
-                return;
+		public void ResetAim()
+		{
+			if (shooterHead == null)
+				return;
 
-            headRotationTween?.Kill();
-            headRotationTween = shooterHead
-                .DOLocalRotateQuaternion(
-                    defaultHeadLocalRotation,
-                    HeadRotationDuration)
-                .SetEase(Ease.OutSine);
-        }
+			activeAimCount = Mathf.Max(0, activeAimCount - 1);
+			if (activeAimCount > 0)
+				return;
 
-        public void RefreshCharges()
-        {
-            if (chargesText == null || State == null)
-                return;
+			headRotationTween?.Kill();
+			headRotationTween = shooterHead
+				.DOLocalRotateQuaternion(
+					defaultHeadLocalRotation,
+					HeadRotationDuration)
+				.SetEase(Ease.OutSine);
+		}
 
-            chargesText.text = State.RemainingCharges.ToString();
-        }
-        
-        public void Complete()
-        {
-            SetSelectable(false);
-            gameObject.SetActive(false);
-        }
-        
-        public Tween MoveToSlot(
-            Transform slotPoint,
-            float duration)
-        {
-            if (slotPoint == null)
-                return null;
+		public void RefreshCharges()
+		{
+			if (chargesText == null || State == null)
+				return;
 
-            SetSelectable(false);
+			chargesText.text = State.RemainingCharges.ToString();
+		}
 
-            Vector3 targetPosition = slotPoint.position;
-            Quaternion targetRotation = slotPoint.rotation;
+		public void Complete()
+		{
+			SetSelectable(false);
+			gameObject.SetActive(false);
+		}
 
-            if (duration <= 0f)
-            {
-                transform.SetPositionAndRotation(
-                    targetPosition,
-                    targetRotation);
-                AttachToSlot(slotPoint);
-                return null;
-            }
+		public Tween MoveToSlot(
+			Transform slotPoint,
+			float duration)
+		{
+			if (slotPoint == null)
+				return null;
 
-            return DOTween.Sequence()
-                .Join(transform
-                    .DOMove(targetPosition, duration)
-                    .SetEase(Ease.InOutSine))
-                .Join(transform
-                    .DORotateQuaternion(targetRotation, duration)
-                    .SetEase(Ease.InOutSine))
-                .OnComplete(() => AttachToSlot(slotPoint));
-        }
-        
-        private void AttachToSlot(Transform slotPoint)
-        {
-            transform.SetParent(slotPoint);
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
-        }
+			SetSelectable(false);
 
-        private void CacheDefaultHeadRotation()
-        {
-            if (shooterHead != null)
-            {
-                defaultHeadLocalRotation = shooterHead.localRotation;
-            }
-        }
+			Vector3 targetPosition = slotPoint.position;
+			Quaternion targetRotation = slotPoint.rotation;
 
-        private void CacheRendererPositions()
-        {
-            if (meshRenderer == null)
-            {
-                rendererTransforms = Array.Empty<Transform>();
-                defaultRendererLocalPositions = Array.Empty<Vector3>();
-                return;
-            }
+			if (duration <= 0f)
+			{
+				transform.SetPositionAndRotation(
+					targetPosition,
+					targetRotation);
+				AttachToSlot(slotPoint);
+				return null;
+			}
 
-            rendererTransforms = new Transform[meshRenderer.Length];
-            defaultRendererLocalPositions = new Vector3[meshRenderer.Length];
+			return DOTween.Sequence()
+				.Join(transform
+					.DOMove(targetPosition, duration)
+					.SetEase(Ease.InOutSine))
+				.Join(transform
+					.DORotateQuaternion(targetRotation, duration)
+					.SetEase(Ease.InOutSine))
+				.OnComplete(() => AttachToSlot(slotPoint));
+		}
 
-            for (int index = 0; index < meshRenderer.Length; index++)
-            {
-                if (meshRenderer[index] == null)
-                    continue;
+		private void AttachToSlot(Transform slotPoint)
+		{
+			transform.SetParent(slotPoint);
+			transform.localPosition = Vector3.zero;
+			transform.localRotation = Quaternion.identity;
+		}
 
-                Transform rendererTransform = meshRenderer[index].transform;
-                rendererTransforms[index] = rendererTransform;
-                defaultRendererLocalPositions[index] =
-                    rendererTransform.localPosition;
-            }
-        }
+		private void CacheDefaultHeadRotation()
+		{
+			if (shooterHead != null) 
+				defaultHeadLocalRotation = shooterHead.localRotation;
+		}
 
-        private void OnDestroy()
-        {
-            headRotationTween?.Kill();
-            shootFeedbackTween?.Kill();
-        }
-        
-        public void SetSelectable(bool isSelectable)
-        {
-            IsSelectable = isSelectable;
+		private void CacheRendererPositions()
+		{
+			if (meshRenderer == null)
+			{
+				rendererTransforms = Array.Empty<Transform>();
+				defaultRendererLocalPositions = Array.Empty<Vector3>();
+				return;
+			}
 
-            if (interactionCollider != null)
-            {
-                interactionCollider.enabled = isSelectable;
-            }
-        }
-    }
+			rendererTransforms = new Transform[meshRenderer.Length];
+			defaultRendererLocalPositions = new Vector3[meshRenderer.Length];
+
+			for (int index = 0; index < meshRenderer.Length; index++)
+			{
+				if (meshRenderer[index] == null)
+					continue;
+
+				Transform rendererTransform = meshRenderer[index].transform;
+				rendererTransforms[index] = rendererTransform;
+				defaultRendererLocalPositions[index] =
+					rendererTransform.localPosition;
+			}
+		}
+
+		private void OnDestroy()
+		{
+			headRotationTween?.Kill();
+			shootFeedbackTween?.Kill();
+		}
+
+		public void SetSelectable(bool isSelectable)
+		{
+			IsSelectable = isSelectable;
+
+			if (interactionCollider != null) 
+				interactionCollider.enabled = isSelectable;
+		}
+	}
 }

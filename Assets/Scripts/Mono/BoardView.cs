@@ -7,248 +7,238 @@ using UnityEngine;
 
 namespace Presentation.Board
 {
-    public sealed class BoardView : MonoBehaviour
-    {
-        [SerializeField]
-        private BlockView blockPrefab;
+	public sealed class BoardView : MonoBehaviour
+	{
+		[SerializeField] private BlockView blockPrefab;
+		[SerializeField] private ColorPaletteDefinition palette;
 
-        [SerializeField]
-        private ColorPaletteDefinition palette;
+		[Header("Layout")]
+		[SerializeField] private float columnSpacing = 1f;
 
-        [Header("Layout")]
-        [SerializeField]
-        private float columnSpacing = 1f;
+		[SerializeField] private float positionSpacing = 0.8f;
 
-        [SerializeField]
-        private float positionSpacing = 0.8f;
+		[SerializeField] private float layerSpacing = 0.2f;
 
-        [SerializeField]
-        private float layerSpacing = 0.2f;
-        
-        [Header("Auto Scale")]
-        [Min(0f)]
-        [SerializeField]
-        private float maxLayoutLength = 0f;
+		[Header("Auto Scale")]
+		[Min(0f)] [SerializeField] private float maxLayoutLength = 0f;
 
-        private readonly Dictionary<BlockAddress, BlockView>
-            blockViews = new();
-        
-        private Vector3 defaultLocalScale;
-        private bool hasDefaultLocalScale;
+		private readonly Dictionary<BlockAddress, BlockView> blockViews = new();
 
-        private void Awake()
-        {
-            CacheDefaultScale();
-        }
+		private Vector3 defaultLocalScale;
+		private bool hasDefaultLocalScale;
 
-        public void Build(LevelDefinition definition)
-        {
-            CacheDefaultScale();
-            Clear();
+		private void Awake()
+		{
+			CacheDefaultScale();
+		}
 
-            int columnCount = definition.BlockColumns.Count;
-            float horizontalCenter = (columnCount - 1) * 0.5f;
+		public void Build(LevelDefinition definition)
+		{
+			CacheDefaultScale();
+			Clear();
 
-            for (int columnIndex = 0;
-                 columnIndex < columnCount;
-                 columnIndex++)
-            {
-                BlockColumnDefinition column =
-                    definition.BlockColumns[columnIndex];
+			int columnCount = definition.BlockColumns.Count;
+			float horizontalCenter = (columnCount - 1) * 0.5f;
 
-                for (int positionIndex = 0;
-                     positionIndex <
-                     column.BlocksFrontToBack.Count;
-                     positionIndex++)
-                {
-                    BlockStackDefinition stack =
-                        column.BlocksFrontToBack[positionIndex];
+			for (int columnIndex = 0;
+			     columnIndex < columnCount;
+			     columnIndex++)
+			{
+				BlockColumnDefinition column =
+					definition.BlockColumns[columnIndex];
 
-                    CreateStack(
-                        stack,
-                        columnIndex,
-                        positionIndex,
-                        horizontalCenter);
-                }
-            }
-            
-            ApplyAutoScale(definition);
-        }
+				for (int positionIndex = 0;
+				     positionIndex <
+				     column.BlocksFrontToBack.Count;
+				     positionIndex++)
+				{
+					BlockStackDefinition stack =
+						column.BlocksFrontToBack[positionIndex];
 
-        public BlockView GetBlockView(BlockAddress address)
-        {
-            if (!blockViews.TryGetValue(
-                    address,
-                    out BlockView blockView))
-            {
-                throw new KeyNotFoundException(
-                    $"Block view not found for {address}.");
-            }
+					CreateStack(
+						stack,
+						columnIndex,
+						positionIndex,
+						horizontalCenter);
+				}
+			}
 
-            return blockView;
-        }
-        
-        public void DestroyBlock(BlockAddress address)
-        {
-            if (!blockViews.Remove(
-                    address,
-                    out BlockView view))
-            {
-                throw new KeyNotFoundException(
-                    $"Block view not found for {address}.");
-            }
+			ApplyAutoScale(definition);
+		}
 
-            view.DestroyView();
-        }
-        
-        public Tween CollapseColumn(
-            int columnIndex,
-            float duration)
-        {
-            Sequence sequence = duration > 0f
-                ? DOTween.Sequence()
-                : null;
+		public BlockView GetBlockView(BlockAddress address)
+		{
+			if (!blockViews.TryGetValue(
+				    address,
+				    out BlockView blockView))
+			{
+				throw new KeyNotFoundException(
+					$"Block view not found for {address}.");
+			}
 
-            Vector3 movement = new Vector3(0f, 0f, -positionSpacing);
+			return blockView;
+		}
 
-            foreach (KeyValuePair<BlockAddress, BlockView> pair in blockViews)
-            {
-                if (pair.Key.ColumnIndex != columnIndex || pair.Value == null)
-                    continue;
+		public void DestroyBlock(BlockAddress address)
+		{
+			if (!blockViews.Remove(
+				    address,
+				    out BlockView view))
+			{
+				throw new KeyNotFoundException(
+					$"Block view not found for {address}.");
+			}
 
-                Transform blockTransform = pair.Value.transform;
-                Vector3 targetPosition =
-                    blockTransform.localPosition + movement;
+			view.DestroyView();
+		}
 
-                if (sequence == null)
-                {
-                    blockTransform.localPosition = targetPosition;
-                    continue;
-                }
+		public Tween CollapseColumn(
+			int columnIndex,
+			float duration)
+		{
+			Sequence sequence = duration > 0f
+				? DOTween.Sequence()
+				: null;
 
-                sequence.Join(
-                    blockTransform
-                        .DOLocalMove(targetPosition, duration)
-                        .SetEase(Ease.InOutSine));
-            }
+			Vector3 movement = new Vector3(0f, 0f, -positionSpacing);
 
-            return sequence;
-        }
+			foreach (KeyValuePair<BlockAddress, BlockView> pair in blockViews)
+			{
+				if (pair.Key.ColumnIndex != columnIndex || pair.Value == null)
+					continue;
 
-        private void CreateStack(
-            BlockStackDefinition stack,
-            int columnIndex,
-            int positionIndex,
-            float horizontalCenter)
-        {
-            int layerCount = stack.LayersTopToBottom.Count;
+				Transform blockTransform = pair.Value.transform;
+				Vector3 targetPosition =
+					blockTransform.localPosition + movement;
 
-            for (int layerIndex = 0;
-                 layerIndex < layerCount;
-                 layerIndex++)
-            {
-                var address = new BlockAddress(
-                    columnIndex,
-                    positionIndex,
-                    layerIndex);
+				if (sequence == null)
+				{
+					blockTransform.localPosition = targetPosition;
+					continue;
+				}
 
-                BlockColor color =
-                    stack.LayersTopToBottom[layerIndex];
+				sequence.Join(
+					blockTransform
+						.DOLocalMove(targetPosition, duration)
+						.SetEase(Ease.InOutSine));
+			}
 
-                BlockView view = Instantiate(
-                    blockPrefab,
-                    transform);
+			return sequence;
+		}
 
-                view.name =
-                    $"Block_C{columnIndex}" +
-                    $"_P{positionIndex}" +
-                    $"_L{layerIndex}_{color}";
+		private void CreateStack(
+			BlockStackDefinition stack,
+			int columnIndex,
+			int positionIndex,
+			float horizontalCenter)
+		{
+			int layerCount = stack.LayersTopToBottom.Count;
 
-                float x =
-                    (columnIndex - horizontalCenter) *
-                    columnSpacing;
+			for (int layerIndex = 0;
+			     layerIndex < layerCount;
+			     layerIndex++)
+			{
+				var address = new BlockAddress(
+					columnIndex,
+					positionIndex,
+					layerIndex);
 
-                float y =
-                    (layerCount - 1 - layerIndex) *
-                    layerSpacing;
+				BlockColor color =
+					stack.LayersTopToBottom[layerIndex];
 
-                float z =
-                    positionIndex * positionSpacing;
+				BlockView view = Instantiate(
+					blockPrefab,
+					transform);
 
-                view.transform.localPosition =
-                    new Vector3(x, y, z);
+				view.name =
+					$"Block_C{columnIndex}" +
+					$"_P{positionIndex}" +
+					$"_L{layerIndex}_{color}";
 
-                view.Initialize(
-                    address,
-                    palette.GetMaterial(color));
+				float x =
+					(columnIndex - horizontalCenter) *
+					columnSpacing;
 
-                blockViews.Add(address, view);
-            }
-        }
+				float y =
+					(layerCount - 1 - layerIndex) *
+					layerSpacing;
 
-        private void Clear()
-        {
-            blockViews.Clear();
-            transform.localScale = defaultLocalScale;
+				float z =
+					positionIndex * positionSpacing;
 
-            for (int index = transform.childCount - 1;
-                 index >= 0;
-                 index--)
-            {
-                Destroy(transform.GetChild(index).gameObject);
-            }
-        }
+				view.transform.localPosition =
+					new Vector3(x, y, z);
 
-        private void ApplyAutoScale(LevelDefinition definition)
-        {
-            if (maxLayoutLength <= 0f)
-                return;
+				view.Initialize(
+					address,
+					palette.GetMaterial(color));
 
-            float layoutLength = GetMaxLayoutLength(definition);
-            if (layoutLength <= maxLayoutLength)
-                return;
+				blockViews.Add(address, view);
+			}
+		}
 
-            float scale = maxLayoutLength / layoutLength;
-            transform.localScale = defaultLocalScale * scale;
-        }
+		private void Clear()
+		{
+			blockViews.Clear();
+			transform.localScale = defaultLocalScale;
 
-        private float GetMaxLayoutLength(LevelDefinition definition)
-        {
-            int columnCount = definition.BlockColumns.Count;
-            int maxPositionCount = 0;
+			for (int index = transform.childCount - 1;
+			     index >= 0;
+			     index--)
+			{
+				Destroy(transform.GetChild(index).gameObject);
+			}
+		}
 
-            for (int columnIndex = 0;
-                 columnIndex < columnCount;
-                 columnIndex++)
-            {
-                BlockColumnDefinition column =
-                    definition.BlockColumns[columnIndex];
+		private void ApplyAutoScale(LevelDefinition definition)
+		{
+			if (maxLayoutLength <= 0f)
+				return;
 
-                if (column == null)
-                    continue;
+			float layoutLength = GetMaxLayoutLength(definition);
+			if (layoutLength <= maxLayoutLength)
+				return;
 
-                maxPositionCount = Mathf.Max(
-                    maxPositionCount,
-                    column.BlocksFrontToBack.Count);
-            }
+			float scale = maxLayoutLength / layoutLength;
+			transform.localScale = defaultLocalScale * scale;
+		}
 
-            float horizontalLength =
-                Mathf.Max(0, columnCount - 1) * columnSpacing;
+		private float GetMaxLayoutLength(LevelDefinition definition)
+		{
+			int columnCount = definition.BlockColumns.Count;
+			int maxPositionCount = 0;
 
-            float depthLength =
-                Mathf.Max(0, maxPositionCount - 1) * positionSpacing;
+			for (int columnIndex = 0;
+			     columnIndex < columnCount;
+			     columnIndex++)
+			{
+				BlockColumnDefinition column =
+					definition.BlockColumns[columnIndex];
 
-            return Mathf.Max(horizontalLength, depthLength);
-        }
+				if (column == null)
+					continue;
 
-        private void CacheDefaultScale()
-        {
-            if (hasDefaultLocalScale)
-                return;
+				maxPositionCount = Mathf.Max(
+					maxPositionCount,
+					column.BlocksFrontToBack.Count);
+			}
 
-            defaultLocalScale = transform.localScale;
-            hasDefaultLocalScale = true;
-        }
-    }
+			float horizontalLength =
+				Mathf.Max(0, columnCount - 1) * columnSpacing;
+
+			float depthLength =
+				Mathf.Max(0, maxPositionCount - 1) * positionSpacing;
+
+			return Mathf.Max(horizontalLength, depthLength);
+		}
+
+		private void CacheDefaultScale()
+		{
+			if (hasDefaultLocalScale)
+				return;
+
+			defaultLocalScale = transform.localScale;
+			hasDefaultLocalScale = true;
+		}
+	}
 }
-
