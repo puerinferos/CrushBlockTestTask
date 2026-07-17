@@ -41,4 +41,8 @@ The randomizer uses the current number of block columns and shooter columns. You
 
 Kenney assets, Jetbrains Rider, Codex as AI Assistant. 
 
+Android video demo:
+https://drive.google.com/file/d/1WzScV-2LJvK31vY7A38w9GrSt2uvG3jS/view?usp=drive_link
+
+
 
